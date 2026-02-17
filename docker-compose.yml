@@ -1,0 +1,44 @@
+# WEBSITE_URL, WEBSITE_TITLE, WEBSITE_FAVICON: set in .env (WEBSITE_FAVICON = filename in ./icons, e.g. favicon.png)
+# Start one browser: docker compose up -d firefox  (http://host:80) or docker compose up -d chrome  (http://host:8080)
+services:
+  firefox:
+    image: jlesage/firefox:latest
+    container_name: firefox
+    profiles:
+      - firefox
+    ports:
+      - "80:5800"
+    environment:
+      - APP_NAME=${WEBSITE_TITLE}
+      - FAVICON_FILENAME=${WEBSITE_FAVICON}
+      - FF_OPEN_URL=${WEBSITE_URL}
+      - FF_KIOSK=0
+      - TITLE=${WEBSITE_TITLE}
+    volumes:
+      - /home/robwr/bitb/firefox:/config
+      - ./icons:/opt/bitb-custom-icons:ro
+      - ./entrypoint.sh:/entrypoint-patch.sh:ro
+    shm_size: 2gb
+    restart: unless-stopped
+    entrypoint: ["/entrypoint-patch.sh","${WEBSITE_TITLE}"]
+
+  chrome:
+    image: jlesage/chromium:latest
+    container_name: chrome
+    profiles:
+      - chrome
+    ports:
+      - "8080:5800"
+    environment:
+      - APP_NAME=${WEBSITE_TITLE}
+      - FAVICON_FILENAME=${WEBSITE_FAVICON}
+      - CHROMIUM_APP_URL=${WEBSITE_URL}
+      - TITLE=${WEBSITE_TITLE}
+    volumes:
+      - /home/robwr/bitb/chrome:/config
+      - ./icons:/opt/bitb-custom-icons:ro
+      - ./entrypoint.sh:/entrypoint-patch.sh:ro
+      - ./chromium-flag-warnings-policy.json:/etc/chromium/policies/managed/99-disable-flag-warnings.json:ro
+    shm_size: 2gb
+    restart: unless-stopped
+    entrypoint: ["/entrypoint-patch.sh","${WEBSITE_TITLE}"]

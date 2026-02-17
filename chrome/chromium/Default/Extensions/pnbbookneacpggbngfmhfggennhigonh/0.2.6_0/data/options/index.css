@@ -1,0 +1,82 @@
+:root {
+  color-scheme: light dark;
+  --bg-color: light-dark(#fff, #1e1e1e);
+  --text-color: light-dark(#4d5156, #e0e0e0);
+  --button-text-color: light-dark(#444, #e0e0e0);
+  --button-gradient-start: light-dark(rgb(237, 237, 237), rgb(60, 60, 60));
+  --button-gradient-end: light-dark(rgb(222, 222, 222), rgb(45, 45, 45));
+  --box-shadow-color: light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.3));
+  --box-shadow-inset: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.1));
+  --text-shadow-color: light-dark(rgb(240, 240, 240), rgb(40, 40, 40));
+  --border-color: light-dark(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.2));
+  --focus-bg-color: light-dark(#e5f8ff, #2a3a42);
+  --link-color: light-dark(#07c, #4a9eff);
+  --note-border-color: light-dark(#ffd980, #8b6914);
+  --note-bg-color: light-dark(#ffe7af, #3a2e1a);
+}
+
+body {
+  font-size: 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  width: min(100% - 2rem, 70rem);
+  margin-inline: auto;
+}
+select,
+button,
+input[type=submit],
+input[type=button] {
+  padding: 5px;
+  color: var(--button-text-color);
+  background-image: linear-gradient(var(--button-gradient-start), var(--button-gradient-start) 38%, var(--button-gradient-end));
+  box-shadow: var(--box-shadow-color) 0 1px 0, var(--box-shadow-inset) 0 1px 2px inset;
+  text-shadow: var(--text-shadow-color) 0 1px 0;
+}
+select,
+button,
+textarea,
+input {
+  border: solid 1px var(--border-color);
+}
+input[type=button]:disabled {
+  opacity: 0.5;
+}
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+}
+textarea,
+input[type=text],
+input[type=number] {
+  padding: 5px;
+  outline: none;
+}
+textarea:focus,
+input[type=text]:focus,
+input[type=number]:focus {
+  background-color: var(--focus-bg-color);
+}
+a,
+a:visited {
+  color: var(--link-color);
+}
+
+#content {
+  display: grid;
+  grid-template-columns: 1fr min-content;
+  align-items: center;
+  white-space: nowrap;
+  grid-gap: 10px;
+
+  input {
+    justify-self: end;
+  }
+}
+
+.note {
+  border: solid 2px var(--note-border-color);
+  padding: 10px;
+  background-color: var(--note-bg-color);
+}
