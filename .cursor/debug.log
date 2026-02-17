@@ -1,3 +1,0 @@
-{"hypothesisId":"H1","location":"entrypoint.sh","message":"favicon block check","data":{"FAVICON_FILENAME_set":1,"file_exists":1,"dest_png_before":1,"dest_ico_before":0},"timestamp":1771288527000}
-{"hypothesisId":"H2","location":"entrypoint.sh","message":"after favicon cp/sed","data":{"dest_png_after":1,"dest_ico_after":1,"link_count_in_html":2},"timestamp":1771288527000}
-{"hypothesisId":"H3_verify","location":"99-bitb-favicon.sh","message":"favicon applied after init","data":{"runId":"post-fix"},"timestamp":1771288528000}
