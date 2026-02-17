@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="chrome://browser/content/contentSearchUI.css" />
     <link rel="stylesheet" href="chrome://newtab/content/css/activity-stream.css" />
   </head>
-  <!-- Cached: Tue, 17 Feb 2026 01:00:42 GMT -->
+  <!-- Cached: Tue, 17 Feb 2026 01:05:59 GMT -->
   <body class="activity-stream">
     <div id="header-asrouter-container" role="presentation"></div>
     <div id="root">
@@ -128,9 +128,9 @@ window.__STARTUP_STATE__ = {
 		"rows": [
 			{
 				"bookmarkGuid": null,
-				"frecency": 2200,
+				"frecency": 2240,
 				"guid": "guOFVxTl4ZWL",
-				"lastVisitDate": 1771289282304,
+				"lastVisitDate": 1771290036235,
 				"title": "Gmail: Secure, AI-Powered Email for Everyone | Google Workspace",
 				"url": "https://workspace.google.com/intl/en-US/gmail/",
 				"type": "history",
@@ -142,9 +142,9 @@ window.__STARTUP_STATE__ = {
 				"smallFaviconLength": 845,
 				"smallFaviconRef": "",
 				"smallFaviconSize": 16,
+				"screenshot": "moz-page-thumb://thumbnails/?url=https%3A%2F%2Fworkspace.google.com%2Fintl%2Fen-US%2Fgmail%2F&revision=584",
 				"hostname": "workspace.google",
-				"typedBonus": true,
-				"screenshot": "moz-page-thumb://thumbnails/?url=https%3A%2F%2Fworkspace.google.com%2Fintl%2Fen-US%2Fgmail%2F&revision=584"
+				"typedBonus": true
 			},
 			{
 				"bookmarkGuid": null,
@@ -154,9 +154,9 @@ window.__STARTUP_STATE__ = {
 				"title": null,
 				"url": "https://www.trackker.com/",
 				"type": "history",
+				"screenshot": "moz-page-thumb://thumbnails/?url=https%3A%2F%2Fwww.trackker.com%2F&revision=5005",
 				"hostname": "trackker",
-				"typedBonus": true,
-				"screenshot": "moz-page-thumb://thumbnails/?url=https%3A%2F%2Fwww.trackker.com%2F&revision=5005"
+				"typedBonus": true
 			},
 			{
 				"isDefault": true,
@@ -2029,4 +2029,4 @@ window.__STARTUP_STATE__ = {
 	}
 };
 
-}ïYRa           iìΩ∫I.3€ˇˇˇˇ       :about:home alt-data 1;19719,script version 20251113181643  Z|
+’0 è%0           iìæ˜I.4∂ˇˇˇˇ       :about:home alt-data 1;19719,script version 20251113181643  Z|

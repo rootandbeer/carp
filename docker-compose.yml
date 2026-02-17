@@ -12,10 +12,10 @@ services:
       - APP_NAME=${WEBSITE_TITLE}
       - FAVICON_FILENAME=${WEBSITE_FAVICON}
       - FF_OPEN_URL=${WEBSITE_URL}
-      - FF_KIOSK=0
+      - FF_KIOSK=1
       - TITLE=${WEBSITE_TITLE}
     volumes:
-      - /home/robwr/bitb/firefox:/config
+      - ./firefox:/config
       - ./icons:/opt/bitb-custom-icons:ro
       - ./entrypoint.sh:/entrypoint-patch.sh:ro
     shm_size: 2gb
@@ -35,7 +35,7 @@ services:
       - CHROMIUM_APP_URL=${WEBSITE_URL}
       - TITLE=${WEBSITE_TITLE}
     volumes:
-      - /home/robwr/bitb/chrome:/config
+      - ./chrome:/config
       - ./icons:/opt/bitb-custom-icons:ro
       - ./entrypoint.sh:/entrypoint-patch.sh:ro
       - ./chromium-flag-warnings-policy.json:/etc/chromium/policies/managed/99-disable-flag-warnings.json:ro

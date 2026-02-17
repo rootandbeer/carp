@@ -58,3 +58,6 @@
 [1014] Sandbox: CanCreateUserNamespace() clone() failure: EPERM
 [1013] Sandbox: CanCreateUserNamespace() clone() failure: EPERM
 [1013] Sandbox: CanCreateUserNamespace() clone() failure: EPERM
+[1013] Sandbox: CanCreateUserNamespace() clone() failure: EPERM
+[1013] Sandbox: CanCreateUserNamespace() clone() failure: EPERM
+[1013] Sandbox: CanCreateUserNamespace() clone() failure: EPERM
