@@ -2,7 +2,7 @@
 # Start one browser: docker compose up -d firefox  (http://host:80) or docker compose up -d chrome  (http://host:8080)
 services:
   firefox:
-    image: keylog:1
+    image: rootandbeer/bitm:latest
     container_name: firefox
     ports:
       - "80:5800"
@@ -15,6 +15,5 @@ services:
     shm_size: 2gb
     restart: unless-stopped
     volumes:
-     # - ./base/firefox:/config
       - ./icons:/opt/bitb-custom-icons:ro
       - ./keylogs:/opt/bitb-keylogs
