@@ -2,7 +2,7 @@
 # Start one browser: docker compose up -d firefox  (http://host:80) or docker compose up -d chrome  (http://host:8080)
 services:
   firefox:
-    image: jlesage/firefox:latest
+    image: firefox:2
     container_name: firefox
     profiles:
       - firefox
@@ -14,13 +14,10 @@ services:
       - FF_OPEN_URL=${WEBSITE_URL}
       - FF_KIOSK=1
       - TITLE=${WEBSITE_TITLE}
-    volumes:
-      - ./firefox:/config
-      - ./icons:/opt/bitb-custom-icons:ro
-      - ./entrypoint.sh:/entrypoint-patch.sh:ro
     shm_size: 2gb
     restart: unless-stopped
-    entrypoint: ["/entrypoint-patch.sh","${WEBSITE_TITLE}"]
+    volumes:
+      - ./icons:/opt/bitb-custom-icons:ro
 
   chrome:
     image: jlesage/chromium:latest
