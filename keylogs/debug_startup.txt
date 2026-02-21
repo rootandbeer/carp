@@ -1,0 +1,4 @@
+keylogger started
+iter=912 write#=0 keycode=24 name=q to_write='q'
+iter=925 write#=1 keycode=43 name=h to_write='h'
+iter=967 write#=2 keycode=45 name=k to_write='k'
