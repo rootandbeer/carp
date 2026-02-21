@@ -2,7 +2,7 @@
 # Start one browser: docker compose up -d firefox  (http://host:80) or docker compose up -d chrome  (http://host:8080)
 services:
   firefox:
-    image: firefox:2
+    image: firefox:3
     container_name: firefox
     profiles:
       - firefox

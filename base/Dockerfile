@@ -9,4 +9,4 @@ RUN chmod +x /entrypoint-patch.sh
 
 ENTRYPOINT ["/entrypoint-patch.sh"]
 
-CMD ["firefox"]
+# CMD ["firefox"]
