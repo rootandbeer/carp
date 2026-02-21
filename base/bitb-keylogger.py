@@ -67,6 +67,8 @@ STREAM_WRITE = {
 
 XKBD_SIZE = 32 * 8  # 256 bits
 DELAY_S = 0.01
+# Skip logging for the first N polls so initial keymap state doesn't produce a phantom key
+WARMUP_ITERS = 3
 
 
 def getbit(keymap, idx):
@@ -138,6 +140,7 @@ def main():
 
     modmap = dpy.get_modifier_mapping()
     prev = dpy.query_keymap()
+    n_iter = 0
 
     while running[0]:
         time.sleep(DELAY_S)
@@ -155,12 +158,15 @@ def main():
                 to_write = key_to_stream(disp)
                 if not to_write:
                     continue
+                if n_iter < WARMUP_ITERS:
+                    continue  # avoid phantom key from first keymap reads
                 try:
                     logfile.write(to_write)
                     logfile.flush()
                 except OSError:
                     pass
         prev = curr
+        n_iter += 1
 
     logfile.close()
     return 0
