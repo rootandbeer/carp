@@ -4,7 +4,7 @@ Edit parameters in `.env` file.
 Add any fav icons to `./icons` folder
 
 ```
-docker compose up -d firefox
+docker compose up -d
 ```
 
 being served on: `<ip_address>:80`
