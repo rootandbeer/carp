@@ -11,4 +11,4 @@ being served on: `<ip_address>:80`
 
 Send victim the above address.
 
-Once victim has ended session... attacker needs to visit site and press `alt + shift + k` to review key logs.
+keystrokes will be logged to `./keylogs/keylog.txt`
