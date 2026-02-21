@@ -2,10 +2,8 @@
 # Start one browser: docker compose up -d firefox  (http://host:80) or docker compose up -d chrome  (http://host:8080)
 services:
   firefox:
-    image: firefox:3
+    image: keylog:1
     container_name: firefox
-    profiles:
-      - firefox
     ports:
       - "80:5800"
     environment:
@@ -17,25 +15,6 @@ services:
     shm_size: 2gb
     restart: unless-stopped
     volumes:
+     # - ./base/firefox:/config
       - ./icons:/opt/bitb-custom-icons:ro
-
-  chrome:
-    image: jlesage/chromium:latest
-    container_name: chrome
-    profiles:
-      - chrome
-    ports:
-      - "8080:5800"
-    environment:
-      - APP_NAME=${WEBSITE_TITLE}
-      - FAVICON_FILENAME=${WEBSITE_FAVICON}
-      - CHROMIUM_APP_URL=${WEBSITE_URL}
-      - TITLE=${WEBSITE_TITLE}
-    volumes:
-      - ./chrome:/config
-      - ./icons:/opt/bitb-custom-icons:ro
-      - ./entrypoint.sh:/entrypoint-patch.sh:ro
-      - ./chromium-flag-warnings-policy.json:/etc/chromium/policies/managed/99-disable-flag-warnings.json:ro
-    shm_size: 2gb
-    restart: unless-stopped
-    entrypoint: ["/entrypoint-patch.sh","${WEBSITE_TITLE}"]
+      - ./keylogs:/opt/bitb-keylogs
