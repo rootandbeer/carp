@@ -1,6 +1,6 @@
 """
 Gateway app: bootstrap (create container, set cookie, redirect) on port 8080;
-admin (list, view proxy, kill) on port 9080 with configurable bind.
+admin (list, view, kill) on port 9080 with configurable bind.
 """
 import asyncio
 import os
@@ -9,13 +9,11 @@ import secrets
 import time
 from html import escape as html_escape
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
 from typing import Optional
 
 import docker
-from fastapi import FastAPI, Request, Response, WebSocket
-from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
-import httpx
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 # --- Config ---
 BOOTSTRAP_PORT = int(os.environ.get("BOOTSTRAP_PORT", "8080"))
@@ -241,7 +239,7 @@ async def admin_list(request: Request):
     rows = list_user_containers()
     table_rows = "".join(
         f'<tr><td>{r["session_id"]}</td><td>{r["container_name"]}</td><td>{r["created_time"]}</td><td>{r["last_seen"]}</td>'
-        f'<td><a href="/admin/view/{r["session_id"]}/">View</a></td>'
+        f'<td><a href="/admin/view-frame/{r["session_id"]}" target="_blank">View</a></td>'
         f'<td><form method="post" action="/admin/kill/{r["session_id"]}" style="display:inline"><button type="submit">Kill</button></form></td></tr>'
         for r in rows
     )
@@ -253,92 +251,36 @@ async def admin_list(request: Request):
     return HTMLResponse(html)
 
 
-@app.api_route("/admin/view/{session}/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
-async def admin_view_proxy(request: Request, session: str, path: str):
+@app.get("/admin/view-frame/{session}", response_class=HTMLResponse)
+async def admin_view_frame(request: Request, session: str):
+    """Serve a full-page iframe that sets the session cookie so Traefik routes to the correct container.
+
+    Cookies are not port-scoped, so the session cookie set here at :9080 is also sent by the browser
+    to :80 (Traefik), which uses it to route the iframe's requests to the correct user container.
+    The cookie is set server-side (not via JS) so it replaces the existing HttpOnly session cookie.
+    """
     if not is_admin_request(request):
-        return Response(status_code=403)
-    ip = get_container_ip(session)
-    if not ip:
-        return Response(content="Container not found", status_code=404)
-    target_url = f"http://{ip}:5800/{path}"
-    if request.url.query:
-        target_url += "?" + request.url.query
-    return await _proxy_http(request, target_url, ip)
-
-
-# Hop-by-hop headers that should not be forwarded
-HOP_HEADERS = frozenset(
-    {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers", "transfer-encoding", "upgrade"}
-)
-
-
-async def _proxy_http(request: Request, target_url: str, ip: str) -> Response:
-    headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP_HEADERS}
-    headers["Host"] = f"{ip}:5800"
-    try:
-        async with httpx.AsyncClient() as client:
-            req = client.build_request(
-                request.method,
-                target_url,
-                headers=headers,
-                content=await request.body(),
-            )
-            r = await client.send(req, stream=True)
-            resp_headers = {k: v for k, v in r.headers.items() if k.lower() not in HOP_HEADERS}
-            return StreamingResponse(
-                r.aiter_bytes(),
-                status_code=r.status_code,
-                headers=resp_headers,
-            )
-    except Exception as e:
-        return Response(content=str(e), status_code=502)
-
-
-# WebSocket route for admin view (noVNC)
-@app.websocket("/admin/view/{session}/{path:path}")
-async def admin_view_websocket(websocket: WebSocket, session: str, path: str):
-    await websocket.accept()
-    ip = get_container_ip(session)
-    if not ip:
-        await websocket.close(code=1008)
-        return
-    target_ws = f"ws://{ip}:5800/{path}"
-    try:
-        async with httpx.AsyncClient() as client:
-            async with client.connect_ws(target_ws) as target:
-                async def forward_from_target():
-                    try:
-                        async for message in target.iter_text():
-                            await websocket.send_text(message)
-                    except Exception:
-                        pass
-                    try:
-                        async for message in target.iter_bytes():
-                            await websocket.send_bytes(message)
-                    except Exception:
-                        pass
-
-                async def forward_to_target():
-                    try:
-                        while True:
-                            data = await websocket.receive_text()
-                            await target.send_text(data)
-                    except Exception:
-                        pass
-                    try:
-                        while True:
-                            data = await websocket.receive_bytes()
-                            await target.send_bytes(data)
-                    except Exception:
-                        pass
-
-                import asyncio
-                await asyncio.gather(
-                    asyncio.create_task(forward_from_target()),
-                    asyncio.create_task(forward_to_target()),
-                )
-    except Exception:
-        await websocket.close(code=1011)
+        return HTMLResponse("<p>Admin only.</p>", status_code=403)
+    if not get_container_ip(session):
+        return HTMLResponse("<p>Container not found or not running.</p>", status_code=404)
+    hostname = request.url.hostname or "localhost"
+    novnc_url = f"http://{hostname}/"
+    html = f"""<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin View</title>
+  <style>
+    html, body {{ margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; }}
+    iframe {{ width: 100%; height: 100vh; border: none; display: block; }}
+  </style>
+</head>
+<body>
+<iframe src="{novnc_url}" id="vnc"></iframe>
+</body>
+</html>"""
+    response = HTMLResponse(html)
+    response.set_cookie(key="session", value=session, path="/", max_age=7200, samesite="lax", httponly=False)
+    return response
 
 
 @app.post("/admin/kill/{session}")
@@ -403,5 +345,3 @@ def _cookie_then_redirect(session: str, url: str) -> Response:
         max_age=31536000, samesite="lax"
     )
     return response
-
-

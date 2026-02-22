@@ -1,7 +1,14 @@
 # Bootstrap service: fixed to 127.0.0.1:8080 so Traefik has it at startup (no Docker discovery delay).
-# User containers are added by Docker provider with priority 10.
+# User containers: Docker provider adds cookie-based router (priority 10).
+# Admin view: /admin routes to the gateway admin service at :9080.
 http:
   routers:
+    admin:
+      rule: "PathPrefix(`/admin`)"
+      priority: 20
+      service: admin
+      entryPoints:
+        - web
     bootstrap:
       rule: "PathPrefix(`/`)"
       priority: 1
@@ -9,6 +16,11 @@ http:
       entryPoints:
         - web
   services:
+    admin:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:9080"
+        passHostHeader: true
     bootstrap:
       loadBalancer:
         servers:
