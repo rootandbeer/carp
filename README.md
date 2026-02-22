@@ -1,42 +1,83 @@
-# Bitb – per-user ephemeral noVNC/Firefox
+# Bitb – per-user ephemeral noVNC/Firefox with multi-campaign support
 
-Each visitor gets their own isolated Docker container (noVNC + Firefox) behind a single URL. Routing is by session cookie; no per-container ports or subdomains.
+Each visitor gets their own isolated Docker container (noVNC + Firefox) behind a dedicated campaign port. Routing is by session cookie; no per-container ports or subdomains. Multiple campaigns can run simultaneously, each on its own port (e.g. bank1 → `:80`, bank2 → `:81`).
 
 ## Setup
 
-1. Edit `.env`: `WEBSITE_URL`, `WEBSITE_TITLE`, `WEBSITE_FAVICON` (filename in `./icons`, e.g. `favicon.png`).
-2. Add favicons to `./icons` (optional).
-3. Ensure `./keylogs` exists (e.g. `mkdir -p keylogs`).
+1. Create required directories:
+   ```bash
+   mkdir -p keylogs config icons
+   ```
+2. (Optional) Add favicons to `./icons` — selectable per campaign in the Admin UI.
+3. (Optional) Edit `.env` for a legacy single-campaign fallback:
+   - `WEBSITE_URL`, `WEBSITE_TITLE`, `WEBSITE_FAVICON` (filename in `./icons`)
+   - These are only used when a request arrives on a port with no campaign configured.
 
 ## Run
-
-Stop any existing container using port 80 (e.g. a legacy single `firefox` service), then:
 
 ```bash
 docker compose build
 docker compose up -d
 ```
 
-App is served at **http://\<host\>:80**. With Docker 29+, use Traefik 3.6+ (the gateway image uses v3.6.1). Send that address to users; each gets a dedicated container and keylog file.
+Ports 80–99 are all exposed. Admin UI is at **http://\<host\>:9080/admin**.
+
+## Campaigns
+
+Configure campaigns in the Admin UI (Campaigns tab). Each campaign requires:
+
+- **ID** – slug used internally (e.g. `bank1`)
+- **Name** – display name in Admin
+- **Port** – which port victims visit (e.g. `80`, `81`); must be in range 80–99
+- **Target URL** – the site loaded inside Firefox (e.g. `https://login.example.com`)
+- **Page Title** – browser tab title shown to the victim
+- **Favicon** – file from `./icons` (optional)
+
+The Admin UI shows a copyable **entry link** per campaign (e.g. `http://host:81`) for use in phishing emails.
+
+Adding or editing a campaign instantly regenerates the Traefik routing config — no restart needed.
+
+## Admin UI
+
+Access at **http://\<host\>:9080/admin** (set `ADMIN_BIND=0.0.0.0` in `.env`, which is the default).
+
+**Tabs:**
+
+| Tab | Description |
+|-----|-------------|
+| **Sessions** | Live sessions table with last-seen, per-session View/Keylog/Kill, and bulk actions |
+| **Campaigns** | CRUD for campaigns — add/edit/delete, copyable entry links |
+| **Settings** | Port range validation, idle timeout, max sessions, optional admin password |
+| **Health** | Docker status, running container count, keylog disk usage |
+
+**Bulk actions (Sessions tab):**
+
+- **Export All Keylogs (ZIP)** – downloads all keylog files as `keylogs.zip`
+- **Kill Selected** – kill checked sessions
+- **Kill All** – stop and remove all running user containers
+- **Kill Idle** – kill sessions idle longer than the configured timeout
 
 ## Keylogs
 
-Keystrokes are written per session under `./keylogs/` as **\<session_id\>.txt** (one file per user container). No shared `keylog.txt`; each container has its own bind-mounted file.
+Keystrokes are written per session under `./keylogs/<session_id>.txt`. Each user container has its own bind-mounted file. Download individually from the Sessions tab or bulk-export as ZIP.
 
-## Admin dashboard
+## Last Seen / Idle Detection
 
-- **Bind**: `ADMIN_BIND` Set `ADMIN_BIND=0.0.0.0` in `.env` to allow external access.
-- **Port**: Admin is on port **9080**. When using external access, open **http://\<host\>:9080/admin**.
-- With `ADMIN_BIND=127.0.0.1`, access from the host only via port forward or from inside the gateway container, e.g.:
-  ```bash
-  docker exec -it bitb-gateway curl -s http://127.0.0.1:9080/admin
-  ```
- 
-**Endpoints:**
+Each user container sends a heartbeat to the gateway every 30 seconds (`POST /heartbeat?session=<id>`). The Sessions table shows "X min ago" for last activity. **Kill Idle** uses the idle timeout from Settings (default: 60 minutes).
 
-- **GET /admin** – HTML list: session_id, container_name, created_time, last_seen, View link, Keylog link, Kill button.
-- **GET /admin/view/\<session\>/\<path\>** – Reverse proxy to that session’s container (strip `/admin/view/<session>` before forwarding). Supports HTTP and WebSocket (noVNC).
-- **GET /admin/keylog/\<session\>** – Serve the keylog file for that session (plain text).
-- **POST /admin/kill/\<session\>** – Stop and remove the container.
+## Settings
 
-Admin has no built-in auth; restrict access (firewall, reverse proxy, or bind to host `127.0.0.1` only) when exposing externally.
+| Setting | Default | Description |
+|---------|---------|-------------|
+| Port range min/max | 80 / 99 | Validates campaign port input (structural ports 80-99 are pre-exposed) |
+| Max sessions | 0 (unlimited) | Refuse new sessions when limit is reached |
+| Idle timeout | 60 min | Threshold for Kill Idle |
+| Admin password | (none) | Enables HTTP Basic auth on all /admin routes when set |
+
+## Audit Log
+
+All admin actions (kill, campaign changes, settings updates, export) are appended to `./config/admin_audit.log` with UTC timestamps.
+
+## Port range and Traefik
+
+Ports 80–99 are pre-defined as Traefik entrypoints (`web80`–`web99`) in `gateway/traefik.yml` and exposed in `docker-compose.yml` as `80-99:80-99`. The allowed port range in Settings validates input only — to use ports outside 80–99, you must also update `traefik.yml` and `docker-compose.yml` and rebuild.
