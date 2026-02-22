@@ -17,8 +17,9 @@ COPY . .
 ENV ADMIN_BIND=0.0.0.0
 ENV ADMIN_PORT=9080
 ENV BOOTSTRAP_PORT=8080
+ENV CONFIG_DIR=/config
 
-EXPOSE 80 8080 9080
+EXPOSE 80-99 8080 9080
 
 # Wait for bootstrap port so Traefik does not return 502 on first request
 CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${BOOTSTRAP_PORT} & uvicorn app:app --host ${ADMIN_BIND} --port ${ADMIN_PORT} & python3 /app/wait_for_bootstrap.py ${BOOTSTRAP_PORT}; exec traefik --configFile=/app/traefik.yml"]
