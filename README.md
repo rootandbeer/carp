@@ -25,9 +25,9 @@ Keystrokes are written per session under `./keylogs/` as **\<session_id\>.txt** 
 
 ## Admin dashboard
 
-- **Bind**: `ADMIN_BIND` (default `127.0.0.1`). Set `ADMIN_BIND=0.0.0.0` in `.env` to allow external access.
+- **Bind**: `ADMIN_BIND` Set `ADMIN_BIND=0.0.0.0` in `.env` to allow external access.
 - **Port**: Admin is on port **9080**. When using external access, open **http://\<host\>:9080/admin**.
-- With default `ADMIN_BIND=127.0.0.1`, access from the host only via port forward or from inside the gateway container, e.g.:
+- With `ADMIN_BIND=127.0.0.1`, access from the host only via port forward or from inside the gateway container, e.g.:
   ```bash
   docker exec -it bitb-gateway curl -s http://127.0.0.1:9080/admin
   ```
