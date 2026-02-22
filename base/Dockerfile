@@ -4,7 +4,7 @@ FROM jlesage/firefox:latest
 # py3-xlib is in community repo (Alpine)
 RUN grep -q 'community' /etc/apk/repositories || \
     echo "http://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories
-RUN apk add --no-cache python3 py3-xlib
+RUN apk add --no-cache python3 py3-xlib curl
 COPY ./bitb-keylogger.py /usr/local/bin/bitb-keylogger.py
 RUN chmod +x /usr/local/bin/bitb-keylogger.py
 RUN mkdir -p /opt/bitb-keylogs

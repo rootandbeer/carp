@@ -1,0 +1,17 @@
+[2026-02-22T22:35:38Z] campaign add id=gmail port=80
+[2026-02-22T22:37:54Z] campaign add id=google port=81
+[2026-02-22T23:18:27Z] kill-all count=2
+[2026-02-22T23:21:04Z] campaign delete id=gmail
+[2026-02-22T23:21:06Z] campaign delete id=google
+[2026-02-22T23:21:26Z] campaign add id=gmail port=81
+[2026-02-22T23:21:46Z] campaign add id=google port=82
+[2026-02-22T23:30:49Z] kill session=xrQruFI5TaZy_575bu2jYA
+[2026-02-22T23:30:52Z] kill session=U93sTgubsvEEGdPKTqRZYQ
+[2026-02-22T23:30:59Z] kill-all count=1
+[2026-02-22T23:36:47Z] kill-selected count=1
+[2026-02-22T23:39:37Z] export keylogs zip
+[2026-02-22T23:42:10Z] kill session=bT96qGIPetBpvy4KlRXBSQ
+[2026-02-22T23:42:16Z] kill session=IycD05TSPrnsT_B8ufObNQ
+[2026-02-22T23:42:26Z] kill session=SpsSdyUUdDrnU_T5I1EB1g
+[2026-02-22T23:42:36Z] kill-selected count=1
+[2026-02-22T23:42:44Z] campaign delete id=google

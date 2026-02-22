@@ -1,0 +1,10 @@
+[
+  {
+    "id": "gmail",
+    "name": "gmail",
+    "port": 81,
+    "website_url": "https://www.gmail.com",
+    "website_title": "gmail",
+    "favicon_filename": "gmail.jpg"
+  }
+]
