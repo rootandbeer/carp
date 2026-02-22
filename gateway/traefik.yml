@@ -1,0 +1,16 @@
+# Traefik static configuration
+# Bootstrap router/service from file (ready at start); user containers from Docker labels.
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  file:
+    filename: /app/dynamic.yml
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    watch: true
+    network: "bitb_ephemeral_net"
+
+log:
+  level: "INFO"

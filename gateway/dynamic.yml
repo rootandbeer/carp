@@ -1,0 +1,16 @@
+# Bootstrap service: fixed to 127.0.0.1:8080 so Traefik has it at startup (no Docker discovery delay).
+# User containers are added by Docker provider with priority 10.
+http:
+  routers:
+    bootstrap:
+      rule: "PathPrefix(`/`)"
+      priority: 1
+      service: bootstrap
+      entryPoints:
+        - web
+  services:
+    bootstrap:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:8080"
+        passHostHeader: true
