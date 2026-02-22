@@ -1,19 +1,46 @@
-# WEBSITE_URL, WEBSITE_TITLE, WEBSITE_FAVICON: set in .env (WEBSITE_FAVICON = filename in ./icons, e.g. favicon.png)
-# Start one browser: docker compose up -d firefox  (http://host:80) or docker compose up -d chrome  (http://host:8080)
+# Per-user ephemeral containers: gateway assigns each visitor a dedicated noVNC/Firefox container via session cookie.
+# WEBSITE_URL, WEBSITE_TITLE, WEBSITE_FAVICON in .env (WEBSITE_FAVICON = filename in ./icons).
+# Admin: set ADMIN_BIND=0.0.0.0 for external access; then http://host:9080/admin . Default 127.0.0.1 = access via docker exec only.
+# Run: docker compose build && docker compose up -d
+
 services:
-  firefox:
-    image: rootandbeer/bitm:latest
-    container_name: firefox
+  firefox-image:
+    build: ./base
+    image: bitb-firefox:latest
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c", "exit 0"]
+
+  gateway:
+    depends_on:
+      firefox-image:
+        condition: service_completed_successfully
+    build: ./gateway
+    container_name: bitb-gateway
     ports:
-      - "80:5800"
+      - "80:80"
+      - "9080:9080"
     environment:
-      - APP_NAME=${WEBSITE_TITLE}
-      - FAVICON_FILENAME=${WEBSITE_FAVICON}
-      - FF_OPEN_URL=${WEBSITE_URL}
-      - FF_KIOSK=1
-      - TITLE=${WEBSITE_TITLE}
-    shm_size: 2gb
-    restart: unless-stopped
+      - WEBSITE_URL=${WEBSITE_URL}
+      - WEBSITE_TITLE=${WEBSITE_TITLE}
+      - WEBSITE_FAVICON=${WEBSITE_FAVICON}
+      - ADMIN_BIND=${ADMIN_BIND:-0.0.0.0}
+      - ADMIN_PORT=9080
+      - BOOTSTRAP_PORT=8080
+      - BITB_USER_IMAGE=bitb-firefox:latest
     volumes:
-      - ./icons:/opt/bitb-custom-icons:ro
-      - ./keylogs:/opt/bitb-keylogs
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./keylogs:/keylogs
+      - ./icons:/icons:ro
+    # Bootstrap router/service defined in gateway/dynamic.yml (avoids 502 on first request)
+    networks:
+      - bitb_net
+    restart: unless-stopped
+
+  # Optional: run a single shared browser (legacy mode) instead of per-user containers
+  # firefox:
+  #   image: bitb-firefox:latest
+  #   ...
+
+networks:
+  bitb_net:
+    name: bitb_ephemeral_net
