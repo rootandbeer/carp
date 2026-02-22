@@ -13,7 +13,7 @@ from typing import Optional
 
 import docker
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 
 # --- Config ---
 BOOTSTRAP_PORT = int(os.environ.get("BOOTSTRAP_PORT", "8080"))
@@ -240,12 +240,13 @@ async def admin_list(request: Request):
     table_rows = "".join(
         f'<tr><td>{r["session_id"]}</td><td>{r["container_name"]}</td><td>{r["created_time"]}</td><td>{r["last_seen"]}</td>'
         f'<td><a href="/admin/view-frame/{r["session_id"]}" target="_blank">View</a></td>'
+        f'<td><a href="/admin/keylog/{r["session_id"]}" target="_blank">Keylog</a></td>'
         f'<td><form method="post" action="/admin/kill/{r["session_id"]}" style="display:inline"><button type="submit">Kill</button></form></td></tr>'
         for r in rows
     )
     html = f"""<!DOCTYPE html><html><head><title>Admin</title></head><body>
 <h1>User containers</h1>
-<table border="1"><thead><tr><th>session_id</th><th>container_name</th><th>created_time</th><th>last_seen</th><th>View</th><th>Kill</th></tr></thead>
+<table border="1"><thead><tr><th>session_id</th><th>container_name</th><th>created_time</th><th>last_seen</th><th>View</th><th>Keylog</th><th>Kill</th></tr></thead>
 <tbody>{table_rows}</tbody></table>
 </body></html>"""
     return HTMLResponse(html)
@@ -281,6 +282,24 @@ async def admin_view_frame(request: Request, session: str):
     response = HTMLResponse(html)
     response.set_cookie(key="session", value=session, path="/", max_age=7200, samesite="lax", httponly=False)
     return response
+
+
+@app.get("/admin/keylog/{session}", response_class=PlainTextResponse)
+async def admin_keylog(request: Request, session: str):
+    """Serve the keylog file for a session (read from /keylogs/<session>.txt in gateway)."""
+    if not is_admin_request(request):
+        return Response(status_code=403)
+    if not re.match(r"^[A-Za-z0-9_-]+$", session):
+        return Response(status_code=400)
+    path = os.path.join(KEYLOGS_MOUNT_DEST, f"{session}.txt")
+    try:
+        with open(path, "r") as f:
+            content = f.read()
+    except FileNotFoundError:
+        return Response(content="Keylog file not found.", status_code=404)
+    except OSError as e:
+        return Response(content=str(e), status_code=500)
+    return PlainTextResponse(content=content)
 
 
 @app.post("/admin/kill/{session}")
