@@ -34,8 +34,9 @@ Keystrokes are written per session under `./keylogs/` as **\<session_id\>.txt** 
  
 **Endpoints:**
 
-- **GET /admin** – HTML list: session_id, container_name, created_time, last_seen, View link, Kill button.
+- **GET /admin** – HTML list: session_id, container_name, created_time, last_seen, View link, Keylog link, Kill button.
 - **GET /admin/view/\<session\>/\<path\>** – Reverse proxy to that session’s container (strip `/admin/view/<session>` before forwarding). Supports HTTP and WebSocket (noVNC).
+- **GET /admin/keylog/\<session\>** – Serve the keylog file for that session (plain text).
 - **POST /admin/kill/\<session\>** – Stop and remove the container.
 
 Admin has no built-in auth; restrict access (firewall, reverse proxy, or bind to host `127.0.0.1` only) when exposing externally.
