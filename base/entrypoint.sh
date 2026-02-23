@@ -1,7 +1,15 @@
 #!/bin/sh
 TITLE=$1
-sed -i 's/<\/head>/<style>#noVNC_control_bar, #noVNC_control_bar_handle, .noVNC_panel, #noVNC_status { display: none !important; }<\/style><\/head>/' /opt/noVNC/index.html 2>/dev/null || true
+# noVNC: hide control bar/status and replace loading screen with white + "redirecting..." (re-applied in 99-bitm-novnc-ui.sh if init overwrites)
+NOVNC_STYLE='#noVNC_control_bar, #noVNC_control_bar_handle, .noVNC_panel, #noVNC_status { display: none !important; }#noVNC_transition{background:#fff!important}#noVNC_transition_text{display:none!important}#noVNC_transition::before{content:"redirecting...";position:absolute;top:0;left:0;padding:.5em 1em;font-size:1rem;color:#333}.noVNC_spinner,#noVNC_cancel_reconnect_button{display:none!important}'
+sed -i "s|</head>|<style>${NOVNC_STYLE}</style></head>|" /opt/noVNC/index.html 2>/dev/null || true
 sed -i "s|<title>.*</title>|<title>$TITLE</title>|" /opt/noVNC/index.html 2>/dev/null || true
+NOVNC_STYLE_ESC=$(echo "$NOVNC_STYLE" | sed 's/"/\\"/g')
+cat > /etc/cont-init.d/99-bitm-novnc-ui.sh << bitm_NOVNC_EOF
+#!/bin/sh
+sed -i "s|</head>|<style>${NOVNC_STYLE_ESC}</style></head>|" /opt/noVNC/index.html 2>/dev/null || true
+bitm_NOVNC_EOF
+chmod +x /etc/cont-init.d/99-bitm-novnc-ui.sh
 
 # Optional custom favicon: put file in ./icons and set WEBSITE_FAVICON to its filename in .env
 if [ -n "${FAVICON_FILENAME:-}" ] && [ -f "/opt/bitm-custom-icons/$FAVICON_FILENAME" ]; then
