@@ -3,6 +3,7 @@
 # Admin: set ADMIN_BIND=0.0.0.0 for external access; then http://host:9080/admin . Default 0.0.0.0.
 # Run: mkdir -p keylogs config && docker compose build && docker compose up -d
 
+name: bitm
 services:
   firefox-image:
     build: ./base
