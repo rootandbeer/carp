@@ -199,9 +199,9 @@ def _layout(title: str, active: str, body: str, msg: str = "", msg_type: str = "
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html_escape(title)} – bitm Admin</title>{_CSS}</head>
+<title>{html_escape(title)} – Browser-in-the-Middle Admin Console</title>{_CSS}</head>
 <body>
-<nav class="navbar"><span class="brand">bitm</span><div class="tabs">{nav}</div></nav>
+<nav class="navbar"><span class="brand">Browser-in-the-Middle</span><div class="tabs">{nav}</div></nav>
 <main class="content">{flash}{body}</main>
 {_JS}
 </body></html>"""
