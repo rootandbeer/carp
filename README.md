@@ -1,4 +1,4 @@
-# Bitb – per-user ephemeral noVNC/Firefox with multi-campaign support
+# bitm – per-user ephemeral noVNC/Firefox with multi-campaign support
 
 Each visitor gets their own isolated Docker container (noVNC + Firefox) behind a dedicated campaign port. Routing is by session cookie; no per-container ports or subdomains. Multiple campaigns can run simultaneously, each on its own port (e.g. bank1 → `:80`, bank2 → `:81`).
 

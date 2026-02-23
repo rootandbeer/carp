@@ -41,8 +41,8 @@ from config import (
 # ---------------------------------------------------------------------------
 BOOTSTRAP_PORT = int(os.environ.get("BOOTSTRAP_PORT", "8080"))
 ADMIN_PORT = int(os.environ.get("ADMIN_PORT", "9080"))
-USER_IMAGE = os.environ.get("BITB_USER_IMAGE", "bitb-firefox:latest")
-CONTAINER_PREFIX = "bitb-user-"
+USER_IMAGE = os.environ.get("bitm_USER_IMAGE", "bitm-firefox:latest")
+CONTAINER_PREFIX = "bitm-user-"
 SESSION_COOKIE_BASE = "session"
 
 
@@ -199,9 +199,9 @@ def _layout(title: str, active: str, body: str, msg: str = "", msg_type: str = "
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html_escape(title)} – BITB Admin</title>{_CSS}</head>
+<title>{html_escape(title)} – bitm Admin</title>{_CSS}</head>
 <body>
-<nav class="navbar"><span class="brand">BITB</span><div class="tabs">{nav}</div></nav>
+<nav class="navbar"><span class="brand">bitm</span><div class="tabs">{nav}</div></nav>
 <main class="content">{flash}{body}</main>
 {_JS}
 </body></html>"""
@@ -290,7 +290,7 @@ def container_exists_for_session(session: str) -> bool:
     if not docker_client:
         return False
     try:
-        for c in docker_client.containers.list(filters={"label": f"bitb.session={session}"}):
+        for c in docker_client.containers.list(filters={"label": f"bitm.session={session}"}):
             if c.status == "running":
                 return True
     except Exception:
@@ -330,8 +330,8 @@ def list_user_containers() -> list[dict]:
         return []
     out = []
     try:
-        for c in docker_client.containers.list(filters={"label": "bitb.session"}):
-            session = c.labels.get("bitb.session")
+        for c in docker_client.containers.list(filters={"label": "bitm.session"}):
+            session = c.labels.get("bitm.session")
             if not session or c.status != "running":
                 continue
             created = c.attrs.get("Created", "")[:19].replace("T", " ")
@@ -343,8 +343,8 @@ def list_user_containers() -> list[dict]:
                 "created_ts": created_ts,
                 "last_seen": _format_last_seen(_last_seen.get(session)),
                 "last_seen_ts": _last_seen.get(session),
-                "campaign_id": c.labels.get("bitb.campaign", ""),
-                "campaign_port": c.labels.get("bitb.port", "80"),
+                "campaign_id": c.labels.get("bitm.campaign", ""),
+                "campaign_port": c.labels.get("bitm.port", "80"),
             })
     except Exception:
         pass
@@ -355,9 +355,9 @@ def get_container_campaign_port(session: str) -> int:
     if not docker_client:
         return 80
     try:
-        for c in docker_client.containers.list(filters={"label": f"bitb.session={session}"}):
+        for c in docker_client.containers.list(filters={"label": f"bitm.session={session}"}):
             if c.status == "running":
-                return int(c.labels.get("bitb.port", "80"))
+                return int(c.labels.get("bitm.port", "80"))
     except Exception:
         pass
     return 80
@@ -367,7 +367,7 @@ def get_container_ip(session: str) -> Optional[str]:
     if not docker_client:
         return None
     try:
-        for c in docker_client.containers.list(filters={"label": f"bitb.session={session}"}):
+        for c in docker_client.containers.list(filters={"label": f"bitm.session={session}"}):
             if c.status == "running":
                 nets = c.attrs.get("NetworkSettings", {}).get("Networks") or {}
                 if gateway_network_name and gateway_network_name in nets:
@@ -383,7 +383,7 @@ def kill_container(session: str) -> bool:
     if not docker_client:
         return False
     try:
-        for c in docker_client.containers.list(filters={"label": f"bitb.session={session}"}):
+        for c in docker_client.containers.list(filters={"label": f"bitm.session={session}"}):
             c.stop(timeout=5)
             c.remove()
             return True
@@ -410,9 +410,9 @@ def create_user_container(session: str, campaign: Optional[dict]) -> None:
         open(os.path.join(KEYLOGS_MOUNT_DEST, f"{session}.txt"), "a").close()
     except OSError:
         pass
-    volumes = [f"{keylog_file_host}:/opt/bitb-keylogs/keylog.txt:rw"]
+    volumes = [f"{keylog_file_host}:/opt/bitm-keylogs/keylog.txt:rw"]
     if icons_host_path:
-        volumes.append(f"{icons_host_path.rstrip('/')}:/opt/bitb-custom-icons:ro")
+        volumes.append(f"{icons_host_path.rstrip('/')}:/opt/bitm-custom-icons:ro")
 
     if campaign:
         title = campaign.get("website_title", "")
@@ -428,7 +428,7 @@ def create_user_container(session: str, campaign: Optional[dict]) -> None:
         campaign_port = "80"
 
     # Build heartbeat URL using gateway hostname (accessible from Docker network)
-    heartbeat_url = f"http://bitb-gateway:{ADMIN_PORT}/heartbeat"
+    heartbeat_url = f"http://bitm-gateway:{ADMIN_PORT}/heartbeat"
 
     env = {
         "APP_NAME": title,
@@ -436,7 +436,7 @@ def create_user_container(session: str, campaign: Optional[dict]) -> None:
         "FF_OPEN_URL": url,
         "FF_KIOSK": "1",
         "TITLE": title,
-        "BITB_SESSION_ID": session,
+        "bitm_SESSION_ID": session,
         "GATEWAY_HEARTBEAT_URL": heartbeat_url,
     }
     # Per-port cookie name prevents cross-campaign cookie collisions
@@ -450,9 +450,9 @@ def create_user_container(session: str, campaign: Optional[dict]) -> None:
         # matches requests arriving on a different campaign's port.
         f"traefik.http.routers.user-{session}.entryPoints": f"web{campaign_port}",
         f"traefik.http.services.user-{session}.loadbalancer.server.port": "5800",
-        "bitb.session": session,
-        "bitb.campaign": campaign_id,
-        "bitb.port": campaign_port,
+        "bitm.session": session,
+        "bitm.campaign": campaign_id,
+        "bitm.port": campaign_port,
     }
     docker_client.containers.run(
         image=USER_IMAGE,
@@ -460,7 +460,7 @@ def create_user_container(session: str, campaign: Optional[dict]) -> None:
         environment=env,
         labels=labels,
         volumes=volumes,
-        network=gateway_network_name or "bitb_ephemeral_net",
+        network=gateway_network_name or "bitm_ephemeral_net",
         detach=True,
         remove=False,
         shm_size=2 * 1024 * 1024 * 1024,
@@ -536,7 +536,7 @@ def _check_admin_auth(request: Request) -> Optional[Response]:
     return Response(
         content="Unauthorized",
         status_code=401,
-        headers={"WWW-Authenticate": 'Basic realm="BITB Admin"'},
+        headers={"WWW-Authenticate": 'Basic realm="bitm Admin"'},
     )
 
 
@@ -987,7 +987,7 @@ async def admin_health(request: Request):
     container_count = 0
     try:
         container_count = len(
-            docker_client.containers.list(filters={"label": "bitb.session"})
+            docker_client.containers.list(filters={"label": "bitm.session"})
         ) if docker_ok else 0
     except Exception:
         pass
