@@ -1,5 +1,10 @@
 FROM jlesage/firefox:latest
 
+# Disable Firefox telemetry/data-sharing banner via enterprise policy
+RUN mkdir -p /usr/lib/firefox/distribution && \
+    printf '{"policies":{"DisableTelemetry":true,"DisableFirefoxStudies":true}}\n' \
+        > /usr/lib/firefox/distribution/policies.json
+
 # X11 keylogger (Python + python-xlib, Record extension)
 # py3-xlib is in community repo (Alpine)
 RUN grep -q 'community' /etc/apk/repositories || \
