@@ -6,7 +6,7 @@
 services:
   firefox-image:
     build: ./base
-    image: bitb-firefox:latest
+    image: bitm-firefox:latest
     restart: "no"
     entrypoint: ["/bin/sh", "-c", "exit 0"]
 
@@ -15,7 +15,7 @@ services:
       firefox-image:
         condition: service_completed_successfully
     build: ./gateway
-    container_name: bitb-gateway
+    container_name: bitm-gateway
     ports:
       # Campaign ports: one per campaign, user-selected in Admin UI (range 80-99 pre-defined in traefik.yml)
       - "80-99:80-99"
@@ -28,7 +28,7 @@ services:
       - ADMIN_BIND=${ADMIN_BIND:-0.0.0.0}
       - ADMIN_PORT=9080
       - BOOTSTRAP_PORT=8080
-      - BITB_USER_IMAGE=bitb-firefox:latest
+      - bitm_USER_IMAGE=bitm-firefox:latest
       - CONFIG_DIR=/config
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -36,9 +36,9 @@ services:
       - ./icons:/icons:ro
       - ./config:/config
     networks:
-      - bitb_net
+      - bitm_net
     restart: unless-stopped
 
 networks:
-  bitb_net:
-    name: bitb_ephemeral_net
+  bitm_net:
+    name: bitm_ephemeral_net
