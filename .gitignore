@@ -1,0 +1,3 @@
+config/admin_audit.log
+!keylogs/keylog.txt
+keylogs/*
