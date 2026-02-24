@@ -630,8 +630,6 @@ async def admin_sessions(request: Request, msg: str = "", msg_type: str = "succe
             f'<td>{html_escape(r["last_seen"])}</td>'
             f'<td><a href="/admin/view-frame/{html_escape(sid)}" target="_blank" class="btn btn-secondary btn-sm">View</a></td>'
             f'<td><a href="/admin/keylog/{html_escape(sid)}" target="_blank" class="btn btn-secondary btn-sm">Keylog</a></td>'
-            f'<td><form method="post" action="/admin/kill/{html_escape(sid)}" style="display:inline">'
-            f'<button class="btn btn-danger btn-sm" onclick="return confirm(\'Kill this session?\')">Kill</button></form></td>'
             f'</tr>'
         )
 
@@ -658,7 +656,7 @@ async def admin_sessions(request: Request, msg: str = "", msg_type: str = "succe
     <th style="width:32px"></th>
     <th>Session</th><th>Campaign</th><th>Port</th>
     <th>Created</th><th>Last Seen</th>
-    <th>View</th><th>Keylog</th><th>Kill</th>
+    <th>View</th><th>Keylog</th>
   </tr></thead>
   <tbody>{table_rows if table_rows else "<tr><td colspan='9' style='color:#8b949e;text-align:center;padding:24px'>No active sessions</td></tr>"}</tbody>
 </table>

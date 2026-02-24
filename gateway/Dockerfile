@@ -1,5 +1,5 @@
 # Gateway: Traefik + Python bootstrap/admin app
-FROM python:3.12-slim-bookworm
+FROM python:3.14.3-slim-trixie
 
 # Install Traefik (single static binary)
 ARG TRAEFIK_VERSION=v3.6.1
