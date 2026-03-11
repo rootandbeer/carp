@@ -77,6 +77,18 @@ Each user container sends a heartbeat to the gateway every 30 seconds (`POST /he
 
 All admin actions (kill, campaign changes, settings updates, export) are appended to `./config/admin_audit.log` with UTC timestamps.
 
+## Conference Presentation
+
+Generate a PowerPoint for conference talks:
+
+```bash
+python3 -m venv .venv-presentation
+.venv-presentation/bin/pip install -r requirements-presentation.txt
+.venv-presentation/bin/python generate_presentation.py
+```
+
+Output: `bitm_conference_talk.pptx`. Uses brand colors and images from `./website/` (see `website/brand.json`).
+
 ## Port range and Traefik
 
 Ports 80–99 are pre-defined as Traefik entrypoints (`web80`–`web99`) in `gateway/traefik.yml` and exposed in `docker-compose.yml` as `80-99:80-99`. The allowed port range in Settings validates input only — to use ports outside 80–99, you must also update `traefik.yml` and `docker-compose.yml` and rebuild.
