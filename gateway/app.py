@@ -1233,7 +1233,7 @@ def _loading_page(url: str, campaign: Optional[dict] = None) -> Response:
         f"<style>body{{background:#ffffff;color:#111111;font-family:sans-serif;"
         f"display:flex;align-items:center;justify-content:center;height:100vh;margin:0}}"
         f"</style></head>"
-        f"<body><p>Starting your session…&nbsp; <a href='{safe_url}'>Continue</a></p></body></html>"
+        f"<body><p></p></body></html>"
     )
     return Response(content=html, status_code=200, media_type="text/html")
 
