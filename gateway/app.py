@@ -96,6 +96,9 @@ a:hover{text-decoration:underline}
 .navbar{background:#161b22;border-bottom:1px solid #30363d;padding:12px 24px;display:flex;align-items:center;gap:24px}
 .brand{font-weight:700;font-size:16px;color:#58a6ff;letter-spacing:.05em}
 .tabs{display:flex;gap:4px}
+.nav-links{margin-left:auto;display:flex;gap:16px;font-size:13px}
+.nav-link{color:#f97316}
+.nav-link:hover{color:#fdba74;text-decoration:none}
 .tab{padding:8px 16px;border-radius:6px;color:#8b949e;font-weight:500;font-size:13px}
 .tab:hover{background:#21262d;color:#e6edf3;text-decoration:none}
 .tab.active{background:#21262d;color:#58a6ff}
@@ -201,7 +204,13 @@ def _layout(title: str, active: str, body: str, msg: str = "", msg_type: str = "
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html_escape(title)} – Catch and Release Phramework Admin Console</title>{_CSS}</head>
 <body>
-<nav class="navbar"><span class="brand">Catch and Release Phramework</span><div class="tabs">{nav}</div></nav>
+<nav class="navbar"><span class="brand">Catch and Release Phramework</span>
+<div class="tabs">{nav}</div>
+  <div class="nav-links">
+    <a href="https://rootandbeer.com" target="_blank" rel="noopener" class="nav-link">rootandbeer.com</a> |
+    <a href="https://github.com/rootandbeer/carp" target="_blank" rel="noopener" class="nav-link">GitHub</a>
+  </div>
+</nav>
 <main class="content">{flash}{body}</main>
 {_JS}
 </body></html>"""
