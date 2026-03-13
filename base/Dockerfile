@@ -10,9 +10,9 @@ RUN mkdir -p /usr/lib/firefox/distribution && \
 RUN grep -q 'community' /etc/apk/repositories || \
     echo "http://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories
 RUN apk add --no-cache python3 py3-xlib curl
-COPY ./bitm-keylogger.py /usr/local/bin/bitm-keylogger.py
-RUN chmod +x /usr/local/bin/bitm-keylogger.py
-RUN mkdir -p /opt/bitm-keylogs
+COPY ./carp-keylogger.py /usr/local/bin/carp-keylogger.py
+RUN chmod +x /usr/local/bin/carp-keylogger.py
+RUN mkdir -p /opt/carp-keylogs
 
 COPY ./entrypoint.sh /entrypoint-patch.sh
 

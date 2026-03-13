@@ -1,4 +1,4 @@
-# Browser-in-the-Middle – per-user ephemeral noVNC/Firefox with multi-campaign support
+# Catch and Release Phramework – per-user ephemeral noVNC/Firefox with multi-campaign support
 
 Each visitor gets their own isolated Docker container (noVNC + Firefox) behind a dedicated campaign port. Routing is by session cookie; no per-container ports or subdomains. Multiple campaigns can run simultaneously, each on its own port (e.g. bank1 → `:80`, bank2 → `:81`).
 
@@ -87,7 +87,7 @@ python3 -m venv .venv-presentation
 .venv-presentation/bin/python generate_presentation.py
 ```
 
-Output: `bitm_conference_talk.pptx`. Uses brand colors and images from `./website/` (see `website/brand.json`).
+Output: `carp_conference_talk.pptx`. Uses brand colors and images from `./website/` (see `website/brand.json`).
 
 ## Port range and Traefik
 

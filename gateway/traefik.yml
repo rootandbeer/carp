@@ -50,7 +50,7 @@ providers:
   docker:
     endpoint: "unix:///var/run/docker.sock"
     watch: true
-    network: "bitm_ephemeral_net"
+    network: "carp_ephemeral_net"
 
 log:
   level: "INFO"
