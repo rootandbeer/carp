@@ -327,6 +327,8 @@ def _layout(title: str, active: str, body: str, msg: str = "", msg_type: str = "
         ("Campaigns", "/admin/campaigns", "campaigns"),
         ("Settings", "/admin/settings", "settings"),
         ("Health", "/admin/health", "health"),
+        ('Github', 'https://github.com/rootandbeer/carp', 'github'),
+        ('root&beer', 'https://rootandbeer.com', 'root&beer'),
     ]
     nav = "".join(
         f'<a href="{u}" class="tab{" active" if active == k else ""}">{n}</a>'
