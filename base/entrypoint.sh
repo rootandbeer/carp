@@ -1,5 +1,8 @@
 #!/bin/sh
 TITLE=$1
+# noVNC: stub clipboard so browser never asks "see text and images copied to the clipboard"
+cp /opt/carp-clipboard-stub.js /opt/noVNC/app/carp-clipboard-stub.js 2>/dev/null || true
+sed -i 's|<head>|<head><script src="app/carp-clipboard-stub.js"></script>|' /opt/noVNC/index.html 2>/dev/null || true
 # noVNC: hide control bar/status and replace loading screen with white + "redirecting..." (re-applied in 99-carp-novnc-ui.sh if init overwrites)
 NOVNC_STYLE='#noVNC_control_bar, #noVNC_control_bar_handle, .noVNC_panel, #noVNC_status { display: none !important; }#noVNC_transition{background:#fff!important}#noVNC_transition_text{display:none!important}#noVNC_transition::before{content:"";position:absolute;top:0;left:0;padding:.5em 1em;font-size:1rem;color:#333}.noVNC_spinner,#noVNC_cancel_reconnect_button{display:none!important}'
 sed -i "s|</head>|<style>${NOVNC_STYLE}</style></head>|" /opt/noVNC/index.html 2>/dev/null || true
@@ -7,6 +10,8 @@ sed -i "s|<title>.*</title>|<title>$TITLE</title>|" /opt/noVNC/index.html 2>/dev
 NOVNC_STYLE_ESC=$(echo "$NOVNC_STYLE" | sed 's/"/\\"/g')
 cat > /etc/cont-init.d/99-carp-novnc-ui.sh << carp_NOVNC_EOF
 #!/bin/sh
+cp /opt/carp-clipboard-stub.js /opt/noVNC/app/carp-clipboard-stub.js 2>/dev/null || true
+sed -i 's|<head>|<head><script src="app/carp-clipboard-stub.js"></script>|' /opt/noVNC/index.html 2>/dev/null || true
 sed -i "s|</head>|<style>${NOVNC_STYLE_ESC}</style></head>|" /opt/noVNC/index.html 2>/dev/null || true
 carp_NOVNC_EOF
 chmod +x /etc/cont-init.d/99-carp-novnc-ui.sh
