@@ -15,6 +15,7 @@ RUN chmod +x /usr/local/bin/carp-keylogger.py
 RUN mkdir -p /opt/carp-keylogs
 
 COPY ./entrypoint.sh /entrypoint-patch.sh
+COPY ./carp-clipboard-stub.js /opt/carp-clipboard-stub.js
 
 EXPOSE 5800
 
