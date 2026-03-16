@@ -339,7 +339,7 @@ def _layout(title: str, active: str, body: str, msg: str = "", msg_type: str = "
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html_escape(title)} – root&beer: Catch&Release Phramework</title>{_CSS}</head>
 <body>
-<nav class="navbar"><span class="brand"><B>&lt;°))))&gt;&lt;</B> CARP : Catch&Release Phramework</span>
+<nav class="navbar"><span class="brand"><B>CARP</B> Catch&Release Phramework <B>&lt;°))))&gt;&lt;</B></span>
 <div class="tabs">{nav}</div>
   <div class="nav-links">
     <a href="https://rootandbeer.com" target="_blank" rel="noopener" class="nav-link">rootandbeer.com</a> |
