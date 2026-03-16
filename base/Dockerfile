@@ -1,4 +1,4 @@
-FROM jlesage/firefox:latest
+FROM jlesage/firefox:v26.03.1
 
 # Disable Firefox telemetry/data-sharing banner via enterprise policy
 RUN mkdir -p /usr/lib/firefox/distribution && \

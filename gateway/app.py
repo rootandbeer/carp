@@ -97,7 +97,7 @@ _CSS = """
   --rb-border:#1f2933;
   --rb-text:#e5e7eb;
   --rb-text-muted:#9ca3af;
-  --rb-primary:#0d6efd;
+  --rb-primary:#6ea8fe;
   --rb-primary-hover:#0a58ca;
   --rb-accent:#f97316;
   --rb-accent-hover:#fdba74;
@@ -121,14 +121,14 @@ a:hover{text-decoration:underline;color:var(--rb-primary-hover)}
 .brand{
   font-weight:700;
   font-size:16px;
-  color:var(--rb-primary);
+  color:var(--rb-accent);
   letter-spacing:.06em;
   text-transform:none;
   position:relative;
   padding-right:14px;
 }
 
-.brand b { color: var(--rb-accent); font-weight: 700; }
+.brand b { color: var(--rb-primary); font-weight: 700; }
 
 .tabs{display:flex;gap:4px}
 .nav-links{
@@ -327,8 +327,7 @@ def _layout(title: str, active: str, body: str, msg: str = "", msg_type: str = "
         ("Campaigns", "/admin/campaigns", "campaigns"),
         ("Settings", "/admin/settings", "settings"),
         ("Health", "/admin/health", "health"),
-        ('Github', 'https://github.com/rootandbeer/carp', 'github'),
-        ('root&beer', 'https://rootandbeer.com', 'root&beer'),
+        ('README', 'https://github.com/rootandbeer/carp', 'README'),
     ]
     nav = "".join(
         f'<a href="{u}" class="tab{" active" if active == k else ""}">{n}</a>'
@@ -340,7 +339,7 @@ def _layout(title: str, active: str, body: str, msg: str = "", msg_type: str = "
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html_escape(title)} – root&beer: Catch&Release Phramework</title>{_CSS}</head>
 <body>
-<nav class="navbar"><span class="brand"><B>C.A.R.P.:</B> Catch&Release Phramework</span>
+<nav class="navbar"><span class="brand"><B>&lt;°))))&gt;&lt;</B> CARP : Catch&Release Phramework</span>
 <div class="tabs">{nav}</div>
   <div class="nav-links">
     <a href="https://rootandbeer.com" target="_blank" rel="noopener" class="nav-link">rootandbeer.com</a> |
