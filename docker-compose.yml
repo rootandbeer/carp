@@ -6,8 +6,7 @@
 name: carp
 services:
   firefox-image:
-    build: ./base
-    image: carp-firefox:latest
+    image: rootandbeer/carp-firefox:latest
     restart: "no"
     entrypoint: ["/bin/sh", "-c", "exit 0"]
 
@@ -15,7 +14,7 @@ services:
     depends_on:
       firefox-image:
         condition: service_completed_successfully
-    build: ./gateway
+    image: rootandbeer/carp-gateway:latest
     container_name: carp-gateway
     ports:
       # Campaign ports: one per campaign, user-selected in Admin UI (range 80-99 pre-defined in traefik.yml)
@@ -29,7 +28,7 @@ services:
       - ADMIN_BIND=${ADMIN_BIND:-0.0.0.0}
       - ADMIN_PORT=9080
       - BOOTSTRAP_PORT=8080
-      - carp_USER_IMAGE=carp-firefox:latest
+      - carp_USER_IMAGE=rootandbeer/carp-firefox:latest
       - CONFIG_DIR=/config
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
