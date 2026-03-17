@@ -4,6 +4,8 @@
 
 **How it works at a glance:** You define campaigns in the Admin UI — each campaign has a port (80–99), a target URL, and optional branding. When someone hits that port, the gateway assigns them a session cookie and starts a dedicated noVNC/Firefox container. Traefik routes traffic by cookie, so you don’t need a port or subdomain per container. Multiple campaigns can run at once (e.g. bank1 on `:80`, bank2 on `:81`). Because the victim is typing into a browser you control, C.A.R.P. can capture credentials and support session hijacking that bypasses normal login and MFA on the real site.
 
+Deploy C.A.R.P. on a local network combined with ARP Spoofing + DNS Spoofing to passively harvest web credentials using the real domain.
+
 ## Overview
 
 - **Gateway** – Runs Traefik for routing and a Python/Flask app that spins up per-session Firefox containers and serves the Admin UI.
