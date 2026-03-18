@@ -22,7 +22,8 @@ Deploy C.A.R.P. on a local network combined with ARP Spoofing + DNS Spoofing to 
 
 - [Docker CE](https://www.kali.org/docs/containers/installing-docker-on-kali/) (or any Docker-compatible environment)
 
-Run:
+After downloading Docker CE Run:
+
 ```bash
 sudo systemctl enable docker
 sudo usermod -aG docker $USER
