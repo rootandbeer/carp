@@ -35,7 +35,7 @@ Then you will need to reboot
 
 1. Create directory
 ```bash
-mkdir carp && cd carp
+mkdir -p carp/icons carp/config carp/keylogs && cd carp
 ```
 
 2. Download `docker-compose.yml` or copy into `docker-compose.yml`:
