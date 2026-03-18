@@ -22,22 +22,62 @@ Deploy C.A.R.P. on a local network combined with ARP Spoofing + DNS Spoofing to 
 
 - [Docker CE](https://www.kali.org/docs/containers/installing-docker-on-kali/) (or any Docker-compatible environment)
 
+Run:
+```bash
+sudo systemctl enable docker
+sudo usermod -aG docker $USER
+```
+
+Then you will need to reboot
+
 ### Steps
 
-1. **Clone the repository**
-   ```bash
-   git clone https://www.github.com/rootandbeer/carp
-   cd carp
-   ```
+1. Create directory
+```bash
+mkdir carp && cd carp
+```
 
-2. **Create required directories**
-   ```bash
-   mkdir -p keylogs config icons
-   ```
+2. Download `docker-compose.yml` or copy into `docker-compose.yml`:
 
-3. **(Optional)** Add favicons under `./icons` — they can be selected per campaign in the Admin UI.
+```yaml
+name: carp
+services:
+  firefox-image:
+    image: rootandbeer/carp-firefox:latest
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c", "exit 0"]
 
-4. **Start the stack**
+  gateway:
+    depends_on:
+      firefox-image:
+        condition: service_completed_successfully
+    image: rootandbeer/carp-gateway:latest
+    container_name: carp-gateway
+    ports:
+      # Campaign ports: one per campaign, user-selected in Admin UI (range 80-99 pre-defined in traefik.yml)
+      - "80-99:80-99"
+      # Admin UI (direct to uvicorn, not through Traefik)
+      - "9080:9080"
+    environment:
+      - ADMIN_PORT=9080
+      - BOOTSTRAP_PORT=8080
+      - carp_USER_IMAGE=rootandbeer/carp-firefox:latest
+      - CONFIG_DIR=/config
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./keylogs:/keylogs
+      - ./icons:/icons:ro
+      - ./config:/config
+    networks:
+      - carp_net
+    restart: unless-stopped
+
+networks:
+  carp_net:
+    name: carp_ephemeral_net
+```
+
+3. **Start the stack**
    ```bash
    docker compose up -d
    ```
