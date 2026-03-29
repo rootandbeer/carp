@@ -1,4 +1,5 @@
 # Catch&Release Phramework (C.A.R.P.)
+Made by [www.rootandbeer.com](https://www.rootandbeer.com)
 ![GitHub Release](https://img.shields.io/github/v/release/rootandbeer/carp) ![GitHub Release Date](https://img.shields.io/github/release-date/rootandbeer/carp) ![GitHub Clones](https://img.shields.io/badge/dynamic/json?color=success&label=Clone&query=count&url=https://gist.githubusercontent.com/rootandbeer/358381e7c78ee783f61634445e3d9a5f/raw/clone.json&logo=github)
 
 **C.A.R.P.** delivers a remote, browser-in-the-browser experience for multi-campaign phishing and credential capture. A victim visits a campaign URL (e.g. `http://your-server:80`); they see a full-screen browser (noVNC + Firefox) that loads a target site you configure (e.g. a login page). Each visitor gets their own isolated Docker container, so sessions don’t mix. Keystrokes are logged per session, and you manage everything (campaigns, sessions, keylogs, idle timeouts) from a single Admin UI.
