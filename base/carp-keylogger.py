@@ -70,6 +70,12 @@ DELAY_S = 0.01
 # Skip logging for the first N polls so initial keymap state doesn't produce a phantom key
 WARMUP_ITERS = 3
 
+# Reverse lookup: keysym int → name string (built once at import)
+_KEYSYM_TO_NAME: dict[int, str] = {}
+for _attr in dir(XK):
+    if _attr.startswith("XK_"):
+        _KEYSYM_TO_NAME[getattr(XK, _attr)] = _attr[3:]
+
 
 def getbit(keymap, idx):
     """Keymap is list of 32 ints; idx 0..255."""
@@ -87,13 +93,10 @@ def has_shift(keymap, modmap):
 
 
 def keysym_to_name(display_obj, keysym):
-    """Convert keysym to string name via XK reverse lookup."""
+    """Convert keysym to string name via pre-built reverse lookup."""
     if not keysym:
         return ""
-    for name in dir(XK):
-        if name.startswith("XK_") and getattr(XK, name) == keysym:
-            return name[3:]  # strip "XK_"
-    return ""
+    return _KEYSYM_TO_NAME.get(keysym, "")
 
 
 def key_display_name(name):

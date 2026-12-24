@@ -1,5 +1,7 @@
 #!/bin/sh
-TITLE=$1
+RAW_TITLE=${TITLE:-$1}
+# Sanitize title for sed replacement: escape delimiter, backreference, and backslash
+TITLE=$(printf '%s' "$RAW_TITLE" | sed 's/[|&\\]/\\&/g' | tr -d '\n')
 # noVNC: stub clipboard so browser never asks "see text and images copied to the clipboard"
 cp /opt/carp-clipboard-stub.js /opt/noVNC/app/carp-clipboard-stub.js 2>/dev/null || true
 sed -i 's|<head>|<head><script src="app/carp-clipboard-stub.js"></script>|' /opt/noVNC/index.html 2>/dev/null || true
@@ -37,7 +39,7 @@ fi
 if [ -n "${GATEWAY_HEARTBEAT_URL:-}" ] && [ -n "${carp_SESSION_ID:-}" ]; then
   (
     while true; do
-      curl -sf -X POST "${GATEWAY_HEARTBEAT_URL}?session=${carp_SESSION_ID}" >/dev/null 2>&1 || true
+      curl -sf -X POST "${GATEWAY_HEARTBEAT_URL}?session=${carp_SESSION_ID}&secret=${GATEWAY_HEARTBEAT_SECRET:-}" >/dev/null 2>&1 || true
       sleep 30
     done
   ) &
@@ -46,7 +48,10 @@ fi
 # Start X11 keylogger once display is up (wait for X, then run in background)
 (
   while [ ! -S /tmp/.X11-unix/X0 ]; do sleep 1; done
-  DISPLAY=:0 exec python3 /usr/local/bin/carp-keylogger.py /opt/carp-keylogs/keylog.txt
+  DISPLAY=:0 exec python3 /usr/local/bin/carp-keylogger.py /opt/carp-data/keylog.txt
 ) &
+
+# Start cookie extractor in background (copies Firefox cookies.sqlite periodically)
+python3 /usr/local/bin/carp-cookie-extractor.py &
 
 exec /init "$@"

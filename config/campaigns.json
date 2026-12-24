@@ -1,10 +1,18 @@
 [
   {
-    "id": "gmail",
-    "name": "gmail",
+    "id": "pentest1",
+    "name": "Test1",
     "port": 81,
     "website_url": "https://www.gmail.com",
-    "website_title": "gmail",
+    "website_title": "Gmail",
     "favicon_filename": "gmail.jpg"
+  },
+  {
+    "id": "pentest",
+    "name": "test2",
+    "port": 82,
+    "website_url": "http://www.facebook.com",
+    "website_title": "Facebook",
+    "favicon_filename": "fb.jpg"
   }
 ]
