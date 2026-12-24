@@ -6,6 +6,7 @@
 name: carp
 services:
   firefox-image:
+    build: ./base
     image: rootandbeer/carp-firefox:latest
     restart: "no"
     entrypoint: ["/bin/sh", "-c", "exit 0"]
@@ -14,6 +15,7 @@ services:
     depends_on:
       firefox-image:
         condition: service_completed_successfully
+    build: ./gateway
     image: rootandbeer/carp-gateway:latest
     container_name: carp-gateway
     ports:
@@ -22,6 +24,10 @@ services:
       # Admin UI (direct to uvicorn, not through Traefik)
       - "9080:9080"
     environment:
+      - WEBSITE_URL=${WEBSITE_URL:-}
+      - WEBSITE_TITLE=${WEBSITE_TITLE:-}
+      - WEBSITE_FAVICON=${WEBSITE_FAVICON:-}
+      - ADMIN_BIND=${ADMIN_BIND:-0.0.0.0}
       - ADMIN_PORT=9080
       - BOOTSTRAP_PORT=8080
       - carp_USER_IMAGE=rootandbeer/carp-firefox:latest

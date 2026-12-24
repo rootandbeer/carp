@@ -858,30 +858,34 @@ async def lifespan(app: FastAPI):
     _csrf_token = secrets.token_urlsafe(32)
     _heartbeat_secret = get_heartbeat_secret()
 
-    if not settings_file_exists():
-        raw_password = secrets.token_urlsafe(16)
-        initial_settings = {
-            "idle_timeout_minutes": 60,
-            "max_sessions": 0,
-            "admin_password": hash_password(raw_password),
-            "port_range_min": 80,
-            "port_range_max": 99,
-        }
-        save_settings(initial_settings)
-        logger.warning(
-            "FIRST BOOT: admin password generated. "
-            "Login at /admin with username 'admin' and password: %s",
-            raw_password,
-        )
-        print(
-            f"\n{'=' * 60}\n"
-            f"  CARP ADMIN PASSWORD (first boot)\n"
-            f"  Username: admin\n"
-            f"  Password: {raw_password}\n"
-            f"  Change or disable at Settings > Admin Authentication\n"
-            f"{'=' * 60}\n",
-            flush=True,
-        )
+    import fcntl
+    lock_path = os.path.join(os.environ.get("CONFIG_DIR", "/config"), ".init.lock")
+    with open(lock_path, "w") as lock_fh:
+        fcntl.flock(lock_fh, fcntl.LOCK_EX)
+        if not settings_file_exists():
+            raw_password = secrets.token_urlsafe(16)
+            initial_settings = {
+                "idle_timeout_minutes": 60,
+                "max_sessions": 0,
+                "admin_password": hash_password(raw_password),
+                "port_range_min": 80,
+                "port_range_max": 99,
+            }
+            save_settings(initial_settings)
+            logger.warning(
+                "FIRST BOOT: admin password generated. "
+                "Login at /admin with username 'admin' and password: %s",
+                raw_password,
+            )
+            print(
+                f"\n{'=' * 60}\n"
+                f"  CARP ADMIN PASSWORD (first boot)\n"
+                f"  Username: admin\n"
+                f"  Password: {raw_password}\n"
+                f"  Change or disable at Settings > Admin Authentication\n"
+                f"{'=' * 60}\n",
+                flush=True,
+            )
 
     # Migrate last_seen.json to SQLite (one-time, idempotent)
     db.migrate_last_seen_json()

@@ -3,9 +3,11 @@ config/last_seen.json.migrated
 config/settings.json
 config/admin_audit.log
 config/.heartbeat_secret
+config/.init.lock
 config/carp.db
 config/carp.db-wal
 config/carp.db-shm
+config/campaigns.json
 !keylogs/keylog.txt
 keylogs/*
 .venv/

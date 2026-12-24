@@ -19,9 +19,16 @@ _conn: Optional[sqlite3.Connection] = None
 def init_db() -> None:
     global _conn
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    _conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=5)
-    _conn.execute("PRAGMA journal_mode=WAL")
-    _conn.execute("PRAGMA busy_timeout=3000")
+    _conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=10)
+    _conn.execute("PRAGMA busy_timeout=5000")
+    for attempt in range(5):
+        try:
+            _conn.execute("PRAGMA journal_mode=WAL")
+            break
+        except sqlite3.OperationalError:
+            if attempt == 4:
+                raise
+            time.sleep(0.5)
     _conn.executescript("""
         CREATE TABLE IF NOT EXISTS pending_sessions (
             prov_token TEXT PRIMARY KEY,
