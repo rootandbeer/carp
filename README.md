@@ -1,23 +1,37 @@
 # Catch&Release Phramework (C.A.R.P.)
 Made by [www.rootandbeer.com](https://www.rootandbeer.com)
 
-![GitHub Release](https://img.shields.io/github/v/release/rootandbeer/carp) ![GitHub Release Date](https://img.shields.io/github/release-date/rootandbeer/carp) ![GitHub Clones](https://img.shields.io/badge/dynamic/json?color=success&label=Clone&query=count&url=https://gist.githubusercontent.com/rootandbeer/358381e7c78ee783f61634445e3d9a5f/raw/clone.json&logo=github)
+![GitHub Release](https://img.shields.io/github/v/release/rootandbeer/carp) ![GitHub Release Date](https://img.shields.io/github/release-date/rootandbeer/carp)
 
-**C.A.R.P.** delivers a remote, browser-in-the-browser experience for multi-campaign phishing and credential capture. A victim visits a campaign URL (e.g. `http://your-server:80`); they see a full-screen browser (noVNC + Firefox) that loads a target site you configure (e.g. a login page). Each visitor gets their own isolated Docker container, so sessions don’t mix. Keystrokes are logged per session, and you manage everything (campaigns, sessions, keylogs, idle timeouts) from a single Admin UI. 
+> **Disclaimer:** This tool is intended for authorized security testing, red team engagements, and educational purposes only. Unauthorized use of this tool against systems you do not own or have explicit permission to test is illegal. The authors are not responsible for any misuse or damage caused by this tool.
 
-What makes this different is that it’s not template-based phishing. The victim is interacting with the real website in a fully isolated browser session, proxied through the framework. Each user and target site gets its own containerized environment, which makes the attack both cleaner and more scalable. There is no fake site for the user to detect, the target site is the REAL website. This allows for full session hijacking and MFA bypassing.
+C.A.R.P. is a browser-in-the-browser phishing framework for session hijacking and MFA bypass.
 
-**How it works at a glance:** You define campaigns in the Admin UI — each campaign has a port (80–99), a target URL, and optional branding. When someone hits that port, the gateway assigns them a session cookie and starts a dedicated noVNC/Firefox container. Traefik routes traffic by cookie, so you don’t need a port or subdomain per container. Multiple campaigns can run at once (e.g. bank1 on `:80`, bank2 on `:81`). Because the victim is typing into a browser you control, C.A.R.P. can capture credentials and support session hijacking that bypasses normal login and MFA on the real site.
+The victim isn't looking at a cloned page. They're on the **real website**, inside a Firefox browser that you control. They type their password, complete their MFA challenge, and get a valid authenticated session. The difference is that the browser is running inside a Docker container on your machine. You get everything: keystrokes in real time, the full Firefox cookie database copied every 30 seconds, and on-demand screenshots. Once they've logged in and passed MFA, you export their session cookies and walk right in. MFA is already done. The session is yours.
 
-Deploy C.A.R.P. on a local network combined with ARP Spoofing + DNS Spoofing to passively harvest web credentials using the real domain.
+There's nothing to detect on the victim's end. No fake page, no weird URL, no missing images. They're interacting with the real site the entire time. C.A.R.P. just happens to be sitting behind it, logging everything and copying cookies out of the browser as they go.
+
+## How it works
+
+You set up campaigns in the Admin UI. Each campaign gets a port (80-99), a target URL, and optional branding (page title, favicon). When someone hits that port, the gateway spins up a dedicated Firefox/noVNC container for them and drops them into it. Traefik handles the routing by session cookie so you don't need a port per container.
+
+While the victim is using the browser, C.A.R.P. captures three things:
+
+- **Keystrokes** - logged in real time by an X11 keylogger running inside the container
+- **Cookies** - Firefox's cookie database is copied out of the container every 30 seconds. You can view them in the Admin UI or export in Netscape format to use with curl or import into your own browser
+- **Screenshots** - click the button in the Sessions tab and get a PNG of what the victim is looking at right now
+
+You can run multiple campaigns at once (bank on `:80`, webmail on `:81`, etc). Deploy on a local network with ARP + DNS spoofing to serve it up on the real domain.
 
 ## Overview
 
-- **Gateway** – Runs Traefik for routing and a Python/Flask app that spins up per-session Firefox containers and serves the Admin UI.
-- **Sessions** – A visitor hits a campaign port (80–99); the gateway assigns a session cookie and starts a dedicated container. Traefik routes that port to the right container based on the cookie.
-- **Campaigns** – Each campaign has an ID, name, port, target URL, and optional favicon. Campaigns are managed in the Admin UI; changes apply immediately without restart.
-- **Keylogs** – Keystrokes are written per session under `./keylogs/<session_id>.txt` and can be viewed or bulk-exported from the Admin UI.
-- **Admin UI** – Sessions, campaigns, settings, and health are managed at `http://<host>:9080/admin`.
+- **Gateway** - Traefik + FastAPI. Spins up per-session Firefox containers and serves the Admin UI.
+- **Sessions** - one isolated container per visitor. Traefik routes by session cookie.
+- **Campaigns** - ID, name, port, target URL, favicon. Changes apply immediately, no restart.
+- **Keylogs** - X11 keylogger inside each container, writes to the session data directory.
+- **Cookie extraction** - background process copies Firefox's cookies.sqlite every 30s. View in Admin UI or export as Netscape format.
+- **Screenshots** - on-demand capture from the Sessions tab. Uses ImageMagick inside the container.
+- **Admin UI** - `http://<host>:9080/admin`. Password is generated on first boot.
 
 ---
 
@@ -27,23 +41,23 @@ Deploy C.A.R.P. on a local network combined with ARP Spoofing + DNS Spoofing to 
 
 - [Docker CE](https://www.kali.org/docs/containers/installing-docker-on-kali/#installing-docker-ce-on-kali-linux) (or any Docker-compatible environment)
 
-After downloading Docker CE Run:
+After downloading Docker CE:
 
 ```bash
 sudo systemctl enable docker
 sudo usermod -aG docker $USER
 ```
 
-Then you will need to reboot
+Then reboot.
 
 ### Steps
 
-1. Create directory
+1. Create the directory:
 ```bash
 mkdir -p carp/icons carp/config carp/keylogs && cd carp
 ```
 
-2. Download `docker-compose.yml` or copy into `docker-compose.yml`:
+2. Download `docker-compose.yml` or copy this into `docker-compose.yml`:
 
 ```yaml
 name: carp
@@ -60,9 +74,7 @@ services:
     image: rootandbeer/carp-gateway:latest
     container_name: carp-gateway
     ports:
-      # Campaign ports: one per campaign, user-selected in Admin UI (range 80-99 pre-defined in traefik.yml)
       - "80-99:80-99"
-      # Admin UI (direct to uvicorn, not through Traefik)
       - "9080:9080"
     environment:
       - ADMIN_PORT=9080
@@ -83,36 +95,62 @@ networks:
     name: carp_ephemeral_net
 ```
 
-3. **Start the stack**
+3. Start it:
    ```bash
    docker compose up -d
    ```
 
-Ports **80–99** are exposed for campaigns; **9080** is the Admin UI.  
-Admin UI: **http://\<host\>:9080/admin**.
+4. Get the admin password (generated on first boot):
+   ```bash
+   docker logs carp-gateway 2>&1 | grep "Password:"
+   ```
+
+5. Open the Admin UI at `http://<host>:9080/admin` (username: `admin`).
+
+Ports 80-99 are for campaigns. Port 9080 is the Admin UI.
 
 ---
 
-## Configuration
+## Admin UI
 
-### Admin UI
+Login with `admin` and the password from the logs. You can change or disable it in Settings.
 
-Access at **http://\<host\>:9080/admin**.
-
-| Tab | Description |
+| Tab | What's there |
 |-----|-------------|
-| **Sessions** | Live sessions with last-seen, per-session View/Keylog/Kill, and bulk actions (Export All Keylogs ZIP, Kill Selected, Kill All, Kill Idle). |
-| **Campaigns** | Add/edit/delete campaigns; copy entry links. Each campaign needs: **ID** (slug), **Name**, **Port** (80–99), **Target URL**, **Page Title**, optional **Favicon** from `./icons`. |
-| **Settings** | Port range (min/max), idle timeout, max sessions, optional admin password (HTTP Basic auth on `/admin` when set). |
-| **Health** | Docker status, container count, keylog disk usage. |
+| **Sessions** | Active sessions with View, Keylog, Cookies, Screenshot, and Kill buttons. Bulk actions: Export All (ZIP), Kill Selected, Kill All, Kill Idle. |
+| **Campaigns** | Add/edit/delete campaigns. Each one needs an ID, name, port (80-99), target URL, page title, and optional favicon from `./icons`. |
+| **Settings** | Port range, idle timeout, max sessions, admin password. |
+| **Health** | Docker status, container count, disk usage. |
 
-Campaign changes regenerate Traefik routing immediately; no restart needed.
+Campaign changes take effect immediately. No restart needed.
 
-### Keylogs and audit
+## Session data
 
-- Keylogs: `./keylogs/<session_id>.txt`. Download per session from the Sessions tab or **Export All Keylogs (ZIP)**.
-- Containers send a heartbeat every 30s (`POST /heartbeat?session=<id>`). **Kill Idle** uses the idle timeout from Settings (default 60 minutes).
+Each session writes to `./keylogs/<session_id>/`:
 
-### Port range and Traefik
+| File | What it is |
+|------|------------|
+| `keylog.txt` | Raw keystroke log. |
+| `cookies.sqlite` | Firefox cookie database, updated every 30s. |
+| `screenshot.png` | Last screenshot taken (overwritten each time). |
 
-Ports 80–99 are defined as Traefik entrypoints in `gateway/traefik.yml` and exposed in `docker-compose.yml`. The port range in Settings only validates campaign ports. To use ports outside 80–99, update `gateway/traefik.yml` and `docker-compose.yml` and rebuild.
+You can view keylogs and cookies per session in the Admin UI, export cookies in Netscape format, or download everything as a ZIP.
+
+## Idle reaping
+
+Containers heartbeat every 30s. Sessions that go idle past the timeout (default 60 min, configurable in Settings) get killed automatically. You can also kill idle sessions manually from the Sessions tab.
+
+## Port range
+
+Ports 80-99 are defined as Traefik entrypoints in `gateway/traefik.yml` and exposed in `docker-compose.yml`. The port range in Settings just validates campaign ports. If you need ports outside 80-99, edit `gateway/traefik.yml` and `docker-compose.yml` and rebuild.
+
+---
+
+## Building from source
+
+```bash
+git clone https://github.com/rootandbeer/carp.git && cd carp
+mkdir -p keylogs config icons
+docker compose build
+docker compose up -d
+```
